@@ -1,0 +1,72 @@
+/**
+ * .form-switch — 纯 CSS 切换开关组件
+ *
+ * 实现原理：
+ *  1. 使用 appearance: none 隐藏原生 checkbox，将其自身作为轨道（track）
+ *  2. 利用 ::before 伪元素绘制滑块圆点
+ *  3. 通过 :checked 伪类切换背景色和滑块位移
+ */
+
+/* ========== 容器 ========== */
+.form-switch {
+  position: relative;
+  display: inline-block;
+  width: 48px;
+  height: 26px;
+  vertical-align: middle;
+}
+
+/* ========== 隐藏原生 checkbox 并将其作为轨道 ========== */
+.form-switch input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 13px;            /* 高度的一半，形成胶囊形 */
+  background-color: #ccc;
+  cursor: pointer;
+  outline: none;
+  position: relative;
+  transition: background-color 0.25s ease;
+}
+
+/* ========== 滑块圆点（::before 伪元素） ========== */
+.form-switch input[type="checkbox"]::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background-color: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  transition: transform 0.25s ease;
+}
+
+/* ========== :checked 状态 ========== */
+
+/* 轨道背景色变为绿色 */
+.form-switch input[type="checkbox"]:checked {
+  background-color: #22c55e;
+}
+
+/* 滑块向右平移（轨道宽度 48 - 圆点宽度 22 - 左右间距 2×2 = 22px） */
+.form-switch input[type="checkbox"]:checked::before {
+  transform: translateX(22px);
+}
+
+/* ========== 焦点可访问性 ========== */
+.form-switch input[type="checkbox"]:focus-visible {
+  box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.4);
+}
+
+/* ========== 禁用态 ========== */
+.form-switch input[type="checkbox"]:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
