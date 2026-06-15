@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>.form-switch · 纯 CSS 切换开关组件文档</title>
+
+  <!-- 组件样式（唯一需要引入的文件） -->
+  <link rel="stylesheet" href="form-switch.css">
+
+  <!-- 仅用于本文档页面排版，与组件本身无关 -->
+  <style>
+    :root { color-scheme: light; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+                   "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      line-height: 1.6;
+      color: #1f2937;
+      background: #f8fafc;
+    }
+    .wrap { max-width: 820px; margin: 0 auto; padding: 40px 20px 80px; }
+    header h1 { font-size: 1.9rem; margin: 0 0 6px; }
+    header p { margin: 0; color: #64748b; }
+    h2 {
+      font-size: 1.25rem;
+      margin: 40px 0 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .card {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 20px 22px;
+      margin-bottom: 16px;
+    }
+    .demo-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .demo-row + .demo-row { margin-top: 14px; }
+    .switch-field {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .tag {
+      font-size: 0.8rem;
+      color: #64748b;
+      min-width: 96px;
+    }
+    pre {
+      margin: 14px 0 0;
+      padding: 14px 16px;
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 10px;
+      overflow-x: auto;
+      font-size: 0.85rem;
+    }
+    code {
+      font-family: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    p code, li code {
+      background: #eef2ff;
+      color: #4338ca;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-size: 0.85em;
+    }
+    .note {
+      background: #f1f5f9;
+      border-left: 4px solid #94a3b8;
+      border-radius: 6px;
+      padding: 12px 16px;
+      color: #475569;
+      font-size: 0.92rem;
+    }
+    footer { margin-top: 48px; color: #94a3b8; font-size: 0.85rem; }
+    a { color: #2563eb; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+
+    <header>
+      <h1>.form-switch</h1>
+      <p>一个纯 CSS 实现的切换开关（toggle switch）组件 —— 无需任何 JavaScript。</p>
+    </header>
+
+    <!-- ============================ 快速上手 ============================ -->
+    <h2>快速上手</h2>
+    <div class="card">
+      <p>引入样式后，给一个普通的复选框加上 <code>class="form-switch"</code> 即可：</p>
+      <div class="demo-row">
+        <span class="tag">最小用法</span>
+        <input type="checkbox" class="form-switch" aria-label="示例开关">
+      </div>
+      <pre><code>&lt;link rel="stylesheet" href="form-switch.css"&gt;
+
+&lt;input type="checkbox" class="form-switch"&gt;</code></pre>
+    </div>
+
+    <!-- ============================ 在线示例 ============================ -->
+    <h2>在线示例（可点击）</h2>
+    <div class="card">
+      <div class="demo-row">
+        <span class="tag">默认关闭</span>
+        <input type="checkbox" class="form-switch" aria-label="默认关闭">
+      </div>
+      <div class="demo-row">
+        <span class="tag">默认开启</span>
+        <input type="checkbox" class="form-switch" checked aria-label="默认开启">
+      </div>
+      <div class="demo-row">
+        <span class="tag">带文字标签</span>
+        <label class="switch-field">
+          <input type="checkbox" class="form-switch">
+          <span>启用桌面通知</span>
+        </label>
+      </div>
+      <div class="demo-row">
+        <span class="tag">禁用 · 关</span>
+        <input type="checkbox" class="form-switch" disabled aria-label="禁用关闭">
+      </div>
+      <div class="demo-row">
+        <span class="tag">禁用 · 开</span>
+        <input type="checkbox" class="form-switch" checked disabled aria-label="禁用开启">
+      </div>
+      <p class="note">
+        用 <code>&lt;label&gt;</code> 把开关和文字包在一起，点击文字也能切换状态，
+        同时改善可访问性。
+      </p>
+    </div>
+
+    <!-- ============================ 工作原理 ============================ -->
+    <h2>工作原理</h2>
+
+    <div class="card">
+      <h3 style="margin-top:0">① 隐藏原生 checkbox</h3>
+      <p>
+        使用 <code>appearance: none</code> 去除浏览器为复选框绘制的默认勾选框。
+        这样 checkbox 元素本身就变成了一块“空白画布”，我们把它当作开关的<strong>轨道（track）</strong>来绘制：
+        设定宽高、胶囊圆角与背景色。
+      </p>
+      <pre><code>.form-switch {
+  appearance: none;            /* 抹掉原生勾选框 */
+  width: 52px;
+  height: 32px;
+  background-color: #cbd5e1;   /* 关闭时的轨道颜色 */
+  border-radius: 16px;         /* 胶囊形 */
+}</code></pre>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0">② 用伪元素做滑块</h3>
+      <p>
+        轨道有了，还需要一个会滑动的圆点。我们用 <code>::before</code> 伪元素生成它，
+        通过绝对定位停在轨道左侧，并对 <code>transform</code> 设置过渡动画。
+      </p>
+      <pre><code>.form-switch {
+  position: relative;          /* 作为滑块的定位上下文 */
+}
+
+.form-switch::before {
+  content: "";
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 24px;
+  height: 24px;
+  background-color: #fff;
+  border-radius: 50%;          /* 圆形滑块 */
+  transition: transform 0.25s ease;
+}</code></pre>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0">③ checked 状态变色 + 滑动</h3>
+      <p>
+        借助 <code>:checked</code> 伪类，在选中时切换<strong>轨道背景色</strong>，
+        并用 <code>translateX</code> 把滑块平移到右侧。位移量正好等于
+        <code>轨道宽 − 轨道高</code>（52 − 32 = 20px）。
+      </p>
+      <pre><code>.form-switch:checked {
+  background-color: #2563eb;   /* 打开时变蓝 */
+}
+
+.form-switch:checked::before {
+  transform: translateX(20px); /* 滑块滑到右侧 */
+}</code></pre>
+    </div>
+
+    <!-- ============================ 自定义主题 ============================ -->
+    <h2>自定义主题</h2>
+    <div class="card">
+      <p>
+        组件通过 CSS 变量暴露了尺寸与配色，覆盖对应变量即可换肤，无需改动组件源码：
+      </p>
+      <div class="demo-row">
+        <span class="tag">绿色 · 默认开</span>
+        <input type="checkbox" class="form-switch" checked aria-label="绿色开关"
+               style="--switch-on:#16a34a">
+      </div>
+      <div class="demo-row">
+        <span class="tag">加大尺寸</span>
+        <input type="checkbox" class="form-switch" checked aria-label="大号开关"
+               style="--switch-width:72px; --switch-height:40px; --switch-on:#9333ea">
+      </div>
+      <pre><code>&lt;input type="checkbox" class="form-switch"
+       style="--switch-on:#16a34a"&gt;
+
+&lt;input type="checkbox" class="form-switch"
+       style="--switch-width:72px; --switch-height:40px"&gt;</code></pre>
+      <p style="margin-bottom:0">
+        可用变量：<code>--switch-width</code>、<code>--switch-height</code>、
+        <code>--switch-gap</code>、<code>--switch-off</code>、<code>--switch-on</code>、
+        <code>--switch-knob</code>、<code>--switch-speed</code>。
+      </p>
+    </div>
+
+    <footer>
+      完整文字版说明见同目录下的 <a href="README.md">README.md</a>。
+      直接用浏览器打开本文件即可预览全部示例。
+    </footer>
+
+  </div>
+</body>
+</html>

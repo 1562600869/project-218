@@ -1,0 +1,74 @@
+/* =========================================================================
+   .form-switch — 纯 CSS 切换开关组件
+   一个原生 <input type="checkbox"> 即可渲染为完整开关，无需任何 JS。
+
+   实现三要点：
+   1. checkbox 隐藏  —— appearance: none 去除浏览器默认的勾选框外观，
+                        让 checkbox 本身变成开关的“轨道（track）”。
+   2. 伪元素滑块      —— ::before 充当滑块圆点（knob），通过 transform 平移。
+   3. checked 颜色变化 —— :checked 时切换轨道背景色，并把滑块移到右侧。
+   ========================================================================= */
+
+.form-switch {
+  /* 可自定义的主题变量 */
+  --switch-width: 52px;   /* 轨道宽度 */
+  --switch-height: 32px;  /* 轨道高度，决定圆角与滑块直径 */
+  --switch-gap: 4px;      /* 滑块与轨道边缘的间距 */
+  --switch-off: #cbd5e1;  /* 关闭时的轨道颜色 */
+  --switch-on: #2563eb;   /* 打开（checked）时的轨道颜色 */
+  --switch-knob: #ffffff; /* 滑块颜色 */
+  --switch-speed: 0.25s;  /* 动画时长 */
+
+  /* 1) 去除原生勾选框外观，把 checkbox 变成可自由绘制的轨道 */
+  appearance: none;
+
+  box-sizing: border-box;
+  position: relative;          /* 作为 ::before 滑块的定位上下文 */
+  display: inline-block;
+  flex: none;                  /* 在 flex 容器中不被压缩 */
+  width: var(--switch-width);
+  height: var(--switch-height);
+  margin: 0;
+  vertical-align: middle;
+
+  background-color: var(--switch-off);
+  border-radius: calc(var(--switch-height) / 2); /* 胶囊形轨道 */
+  cursor: pointer;
+  transition: background-color var(--switch-speed) ease;
+}
+
+/* 2) 伪元素滑块：一个白色圆点，停在轨道左侧 */
+.form-switch::before {
+  content: "";
+  position: absolute;
+  top: var(--switch-gap);
+  left: var(--switch-gap);
+  width: calc(var(--switch-height) - 2 * var(--switch-gap));
+  height: calc(var(--switch-height) - 2 * var(--switch-gap));
+  background-color: var(--switch-knob);
+  border-radius: 50%;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  transition: transform var(--switch-speed) ease;
+}
+
+/* 3) 选中状态：轨道变色 */
+.form-switch:checked {
+  background-color: var(--switch-on);
+}
+
+/* 选中状态：滑块平移到右侧（位移量 = 轨道宽 − 轨道高） */
+.form-switch:checked::before {
+  transform: translateX(calc(var(--switch-width) - var(--switch-height)));
+}
+
+/* 键盘聚焦时的可见焦点环（鼠标点击不显示） */
+.form-switch:focus-visible {
+  outline: 2px solid #93c5fd;
+  outline-offset: 2px;
+}
+
+/* 禁用状态 */
+.form-switch:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
